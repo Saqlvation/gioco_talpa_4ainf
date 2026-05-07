@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <style>
+        /* STILE DELLA GRIGLIA - Come negli scacchi/campo minato */
+        #contenitore-gioco {
+            display: flex;      /* Allinea le celle una dopo l'altra */
+            flex-wrap: wrap;    /* Se non c'è spazio, manda le celle a capo */
+            width: 400px;       /* 8 caselle x 50px = 400px esatti */
+            margin: 20px auto;  /* Centra tutto nella pagina */
+            border: 4px solid #333;
+        }
+
+        /* STILE DELLA CELLA - Fondamentale per la precisione */
+        .cella {
+            width: 50px;
+            height: 50px;
+            box-sizing: border-box; /* BLOCCA la dimensione a 50px inclusi i bordi */
+            border: 1px solid #ccc;
+            display: flex;          /* Serve per centrare l'immagine o il testo dentro */
+            justify-content: center;/* Centra orizzontalmente */
+            align-items: center;    /* Centra verticalmente */
+            cursor: pointer;        /* Fa apparire la manina */
+            font-family: sans-serif;
+            transition: 0.2s;       /* Rende i cambi di colore fluidi */
+        }
+
+        /* EFFETTO HOVER - Come richiesto nel tuo esercizio */
+        .cella:hover {
+            background-color: #add8e6 !important; /* Celeste al passaggio del mouse */
+        }
+
+        /* CLASSE PER LE IMMAGINI - Impedisce che escano dai bordi */
+        .cella img {
+            width: 80%;  /* L'immagine occupa l'80% della cella */
+            height: 80%; /* Mantiene le proporzioni */
+            pointer-events: none; /* TRUCCO: il click passa attraverso l'immagine alla cella */
+        }
+    </style>
+</head>
+<body style="background-color: #f0f0f0; text-align: center;">
+
+    <h1>Acchiappa la Talpa 8x8</h1>
+    <p>Click sinistro: cattura | Click destro: metti bandierina</p>
+    
+    <!-- La nostra griglia vuota -->
+    <div id="contenitore-gioco"></div>
+
+    <!-- Sezione Punteggio -->
+    <h2>Punteggio: <span id="punti">0</span></h2>
+
+    <script>
+        // 1. PREPARAZIONE DATI
+        const griglia = document.getElementById("contenitore-gioco");
+        const displayPunti = document.getElementById("punti");
+        const lettere = ["A", "B", "C", "D", "E", "F", "G", "H"]; // Per le coordinate degli scacchi
+        
+        let punteggio = 0;
+
+        // 2. CICLO DI CREAZIONE (8x8 = 64 iterazioni)
+        for (let i = 0; i < 64; i++) {
+            
+            // Creiamo il div della cella
+            const cella = document.createElement("div");
+            cella.classList.add("cella");
+
+            // --- LOGICA COORDINATE (Come negli Scacchi) ---
+            let riga = Math.floor(i / 8); // Calcola la riga (0, 0, 0... poi 1, 1, 1...)
+            let colonna = i % 8;          // Calcola la colonna (0, 1, 2... 7, poi ricomincia)
+            
+            // Creiamo un ID stile scacchi (es: A1, B3, H8)
+            let coordinata = lettere[colonna] + (riga + 1);
+            cella.id = coordinata;
+
+            // --- LOGICA COLORI ALTERNATI (Scacchi) ---
+            // Se la somma di riga e colonna è pari -> bianca, altrimenti grigia
+            if ((riga + colonna) % 2 === 0) {
+                cella.style.backgroundColor = "white";
+            } else {
+                cella.style.backgroundColor = "#ddd";
+            }
+
+            // --- LOGICA RANDOM (Campo Minato) ---
+            // Decidiamo a caso se questa cella contiene una "talpa" all'inizio (es. 10% probabilità)
+            let haTalpa = Math.random() < 0.1;
+            if (haTalpa) {
+                const img = document.createElement("img");
+                img.src = "talpa.png"; // Assicurati di avere il file o usa un emoji
+                // Se non hai l'immagine, per testare usa: cella.innerText = "🐹";
+                cella.appendChild(img);
+            }
+
+            // --- EVENTO: CLICK SINISTRO (Cattura/Aggiungi) ---
+            cella.addEventListener("click", function() {
+                // Se clicco una cella che ha un'immagine (la talpa)
+                if (this.childElementCount > 0) {
+                    this.innerHTML = ""; // RIMUOVIAMO l'immagine (Catturata!)
+                    punteggio++;         // Aumentiamo i punti
+                    displayPunti.innerText = punteggio; // Aggiorniamo l'HTML
+                    this.style.backgroundColor = "lightgreen"; // Feedback visivo
+                } else {
+                    // Se clicco una cella vuota, potrei voler aggiungere un pezzo (come Scacchi)
+                    const nuovoPezzo = document.createElement("img");
+                    nuovoPezzo.src = "pezzo.png"; 
+                    // this.appendChild(nuovoPezzo); // (Opzionale per l'esercizio)
+                }
+            });
+
+            // --- EVENTO: CLICK DESTRO (Bandierina - Campo Minato) ---
+            cella.addEventListener("contextmenu", function(e) {
+                e.preventDefault(); // BLOCCA il menu contestuale del browser (fondamentale!)
+                
+                // Se c'è già qualcosa (es. una bandierina), la togliamo (Toggle)
+                if (this.innerHTML !== "") {
+                    this.innerHTML = "";
+                } else {
+                    // Altrimenti mettiamo la bandierina
+                    const bandiera = document.createElement("img");
+                    bandiera.src = "flag.png"; // Assicurati di avere flag.png
+                    this.appendChild(bandiera);
+                }
+            });
+
+            // --- EVENTO: MOUSEOVER (Feedback Coordinate) ---
+            cella.addEventListener("mouseover", function() {
+                // Utile per debuggare o mostrare all'utente dove si trova
+                console.log("Sei sulla cella: " + this.id);
+            });
+
+            // INFINE: Appendiamo la cella completata alla griglia
+            griglia.appendChild(cella);
+        }
+
+        // FUNZIONE RESET (Come nel Memory o Campo Minato)
+        function reset() {
+            window.location.reload(); // Il modo più veloce per resettare tutto
+        }
+    </script>
+</body>
+</html>
